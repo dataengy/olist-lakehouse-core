@@ -10,20 +10,93 @@ sources:
       - name: order_items
       - name: order_payments
       - name: customers
+      - name: order_reviews
+      - name: products
+      - name: sellers
+      - name: geolocation
+      - name: product_category_name_translation
 
 models:
-  - name: stg_orders
+  # core: the source entities, cleaned and conformed. One model per entity.
+  - name: core_orders
     columns:
       - name: order_id
         data_tests: [unique, not_null]
 
-  - name: stg_customers
+  - name: core_order_items
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [order_id, order_item_id]
+
+  - name: core_order_payments
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [order_id, payment_sequential]
+
+  - name: core_order_reviews
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [review_id, order_id]
+
+  - name: core_customers
     columns:
       - name: customer_id
         data_tests: [unique, not_null]
 
+  - name: core_sellers
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: core_products
+    description: Products with the English category name.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: core_geolocation
+    description: One averaged point per zip code prefix.
+    columns:
+      - name: zip_code_prefix
+        data_tests: [unique, not_null]
+
+  # marts: tables shaped for questions.
   - name: fct_orders
     description: One row per order with item, freight and payment totals.
     columns:
       - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: fct_order_items
+    description: One row per order item with its order's status, date and customer.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [order_id, order_item_id]
+
+  - name: fct_daily_revenue
+    description: One row per purchase date. Canceled and unavailable orders are left out.
+    columns:
+      - name: purchase_date
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    description: One row per person (customer_unique_id) with the address of the latest order.
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: One row per seller; coordinates are null when the zip code prefix has no known point.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per product.
+    columns:
+      - name: product_id
         data_tests: [unique, not_null]
