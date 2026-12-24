@@ -1,0 +1,14 @@
+name: olist_core
+version: "0.1.0"
+config-version: 2
+
+# Used only when this package is built on its own (tests/, DuckDB).
+# A setup imports the package from its own dbt project and brings its own profile.
+profile: olist_core
+
+models:
+  olist_core:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

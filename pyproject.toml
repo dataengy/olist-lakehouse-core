@@ -1,0 +1,20 @@
+[project]
+name = "olist-core"
+version = "0.1.0"
+description = "Stack-independent core of the Olist lakehouse: data contract, CSV check, portable dbt package"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[dependency-groups]
+dev = ["pytest>=8", "dbt-duckdb>=1.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["olist_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

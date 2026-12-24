@@ -1,0 +1,7 @@
+# Profile for building the package on its own; the database file is created by tests/test_core.py.
+olist_core:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('OLIST_CORE_TEST_DUCKDB') }}"

@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: olist_raw
+    description: Raw Olist tables, loaded by each setup as described in contracts/olist.odcs.yaml.
+    # Dataset / database that holds the raw tables; the setup's loader writes to the same one.
+    schema: "{{ env_var('OLIST_RAW_SCHEMA') }}"
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: customers
+
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: One row per order with item, freight and payment totals.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]

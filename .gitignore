@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+
+# dbt artefacts (also when a setup runs dbt against this package)
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+.user.yml
