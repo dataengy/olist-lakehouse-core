@@ -102,3 +102,5 @@ def test_dbt_package_builds_on_duckdb(tmp_path):
     assert rows("select comment_message from core_order_reviews where review_id = 'r1'").fetchall() == [
         ("fast delivery,\nwell packed",)  # a line break inside quotes stays inside the field
     ]
+    # one comment is missing, the other is a single space
+    assert rows("select count(*) from core_order_reviews where comment_message is null").fetchall() == [(2,)]
