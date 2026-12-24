@@ -5,12 +5,14 @@ apiVersion: v3.2.0
 kind: DataContract
 id: olist-raw
 name: olist_raw
-version: 0.1.0
+version: 0.2.0
 status: draft
 domain: ecommerce
 description:
   purpose: Raw Olist e-commerce CSV files as loaded into the raw layer of every setup.
-  limitations: Covers 4 of the 9 dataset files - the ones the shared dbt models read.
+  limitations: >-
+    Types are logical - each setup maps them to its warehouse types. Text fields may hold line breaks inside quotes
+    (order_reviews). product_category_name_translation.csv starts with a UTF-8 byte order mark. geolocation has no key.
 
 schema:
   - name: orders
@@ -61,3 +63,63 @@ schema:
       - {name: customer_zip_code_prefix, logicalType: string, required: true}
       - {name: customer_city, logicalType: string, required: true}
       - {name: customer_state, logicalType: string, required: true}
+
+  - name: order_reviews
+    logicalType: object
+    physicalType: file
+    physicalName: olist_order_reviews_dataset.csv
+    properties:
+      # One review can cover several orders and one order can get several reviews: only the pair is unique.
+      - {name: review_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+      - {name: order_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+      - {name: review_score, logicalType: integer, required: true}
+      - {name: review_comment_title, logicalType: string, required: false}
+      - {name: review_comment_message, logicalType: string, required: false}
+      - {name: review_creation_date, logicalType: timestamp, required: true}
+      - {name: review_answer_timestamp, logicalType: timestamp, required: true}
+
+  - name: products
+    logicalType: object
+    physicalType: file
+    physicalName: olist_products_dataset.csv
+    properties:
+      # "lenght" is the spelling of the source file.
+      - {name: product_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+      - {name: product_category_name, logicalType: string, required: false}
+      - {name: product_name_lenght, logicalType: integer, required: false}
+      - {name: product_description_lenght, logicalType: integer, required: false}
+      - {name: product_photos_qty, logicalType: integer, required: false}
+      - {name: product_weight_g, logicalType: integer, required: false}
+      - {name: product_length_cm, logicalType: integer, required: false}
+      - {name: product_height_cm, logicalType: integer, required: false}
+      - {name: product_width_cm, logicalType: integer, required: false}
+
+  - name: sellers
+    logicalType: object
+    physicalType: file
+    physicalName: olist_sellers_dataset.csv
+    properties:
+      - {name: seller_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+      - {name: seller_zip_code_prefix, logicalType: string, required: true}
+      - {name: seller_city, logicalType: string, required: true}
+      - {name: seller_state, logicalType: string, required: true}
+
+  - name: geolocation
+    logicalType: object
+    physicalType: file
+    physicalName: olist_geolocation_dataset.csv
+    properties:
+      # No key: many points per zip code prefix. Coordinates need a float, not the 2-decimal `number`.
+      - {name: geolocation_zip_code_prefix, logicalType: string, required: true}
+      - {name: geolocation_lat, logicalType: number, logicalTypeOptions: {format: f64}, required: true}
+      - {name: geolocation_lng, logicalType: number, logicalTypeOptions: {format: f64}, required: true}
+      - {name: geolocation_city, logicalType: string, required: true}
+      - {name: geolocation_state, logicalType: string, required: true}
+
+  - name: product_category_name_translation
+    logicalType: object
+    physicalType: file
+    physicalName: product_category_name_translation.csv
+    properties:
+      - {name: product_category_name, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+      - {name: product_category_name_english, logicalType: string, required: true}

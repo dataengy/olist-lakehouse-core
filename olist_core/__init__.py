@@ -14,7 +14,7 @@ import yaml
 @dataclass(frozen=True)
 class Column:
     name: str
-    type: str  # ODCS logicalType: string | integer | number | timestamp
+    type: str  # ODCS logicalType: string | integer | number | timestamp; f64 for a number with that format
     required: bool
 
 
@@ -36,11 +36,18 @@ def load_contract(path) -> list[Table]:
             Table(
                 name=obj["name"],
                 file=obj["physicalName"],
-                columns=tuple(Column(p["name"], p["logicalType"], p["required"]) for p in props),
+                columns=tuple(Column(p["name"], _type(p), p["required"]) for p in props),
                 primary_key=tuple(p["name"] for p in keys),
             )
         )
     return tables
+
+
+def _type(prop) -> str:
+    """`number` is a 2-decimal amount unless logicalTypeOptions.format says otherwise (f64 for coordinates)."""
+    if prop["logicalType"] == "number" and "logicalTypeOptions" in prop:
+        return prop["logicalTypeOptions"]["format"]
+    return prop["logicalType"]
 
 
 def csv_path(data_dir, table: Table) -> Path:

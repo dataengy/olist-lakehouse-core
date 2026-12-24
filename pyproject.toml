@@ -1,6 +1,6 @@
 [project]
 name = "olist-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stack-independent core of the Olist lakehouse: data contract, CSV check, portable dbt package"
 readme = "README.md"
 requires-python = ">=3.11"
