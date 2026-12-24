@@ -1,5 +1,5 @@
 name: olist_core
-version: "0.1.0"
+version: "0.2.0"
 config-version: 2
 
 # Used only when this package is built on its own (tests/, DuckDB).
@@ -8,7 +8,7 @@ profile: olist_core
 
 models:
   olist_core:
-    staging:
+    core:
       +materialized: view
     marts:
       +materialized: table
