@@ -1,71 +1,83 @@
+**EN** | [RU](README.ru.md)
+
 # olist-lakehouse-core
 
-Общее ядро Olist Lakehouse: всё, что не зависит от стека. Установки (setups) подключают его git-подмодулем `core/`
-и добавляют только своё — типы хранилища, загрузку сырых файлов, оркестрацию.
+The shared core of Olist Lakehouse: everything that does not depend on a stack. A setup attaches it as
+the git submodule `core/` and adds only its own part: warehouse types, the load of the raw files,
+orchestration. Why it is a separate repository: ADR-0009 in the parent project
+[olist-lakehouse](https://github.com/dataengy/olist-lakehouse).
 
-## Быстрый старт
+## Quick start
 
-Нужны: `make`, [`just`](https://just.systems), [`uv`](https://docs.astral.sh/uv/) (Python 3.11+ он поставит сам).
+You need `make`, [`just`](https://just.systems) and [`uv`](https://docs.astral.sh/uv/), which installs Python 3.11+ itself.
 
 ```bash
 make init     # uv sync
-make doctor   # что есть и чего не хватает
-make test     # контракт + сборка dbt-пакета на DuckDB
+make doctor   # what is there and what is missing
+make test     # the contract and a build of the dbt package on DuckDB
 ```
 
-`make help` показывает все команды. Настроек (`.env`) у ядра нет: значения передают установки.
+`make help` lists all commands. The core has no settings (`.env`): the setups pass the values.
 
-## Структура
+## Structure
 
-| Путь | Назначение |
+| Path | What it is |
 |---|---|
-| `contracts/olist.odcs.yaml` | контракт сырых таблиц (ODCS v3), все 9 файлов Olist: файл, колонки, логические типы, первичные ключи |
-| `olist_core/` | Python: `load_contract(path)` и `csv_path(data_dir, table)` — путь к CSV со сверкой заголовка с контрактом |
-| `dbt/` | dbt-пакет `olist_core`: источник `olist_raw`, слой `core` (`core_*`, по модели на сущность), слой `marts` (`fct_orders`, `fct_order_items`, `fct_daily_revenue`, `dim_customers`, `dim_sellers`, `dim_products`); только переносимый SQL |
-| `tests/` | тесты на синтетических данных: контракт, сверка с dbt-источниками, сборка пакета на DuckDB |
-| `Makefile`, `Justfile` | пользовательские команды и технические рецепты |
+| `contracts/olist.odcs.yaml` | Contract of the raw tables (ODCS v3), all 9 Olist files: file, columns, logical types, primary keys |
+| `olist_core/` | Python: `load_contract(path)` and `csv_path(data_dir, table)`, which returns the path of a CSV after comparing its header with the contract |
+| `dbt/` | dbt package `olist_core`: source `olist_raw`, layer `core` (`core_*`, one model per entity), layer `marts` (`fct_orders`, `fct_order_items`, `fct_daily_revenue`, `dim_customers`, `dim_sellers`, `dim_products`); portable SQL only |
+| `tests/` | Tests on synthetic data: the contract, its agreement with the dbt sources, a build of the package on DuckDB |
+| [`specs/001-shared-core/spec.md`](specs/001-shared-core/spec.md) | Specification of the core, written after the code |
+| `Makefile`, `Justfile` | User commands and technical recipes |
 
-## Как установка подключает ядро
+## How a setup attaches the core
 
-1. Подмодуль: `git submodule add https://github.com/dataengy/olist-lakehouse-core.git core`.
-2. Python: зависимость `olist-core` с `[tool.uv.sources] olist-core = { path = "core", editable = true }`.
-3. dbt: свой проект с `packages.yml` → `- local: ../core/dbt` и своим `profiles.yml`; настройки моделей ядра
-   переопределяются в `dbt_project.yml` установки (`models: olist_core: …`).
-4. `.env` установки: `OLIST_RAW_SCHEMA` — база/датасет сырых таблиц. Его читают и загрузчик установки, и dbt-источник.
-5. Загрузка: для каждой таблицы контракта создать таблицу в `OLIST_RAW_SCHEMA` (типы — по своей карте
-   «логический тип → тип хранилища») и целиком залить файл, который вернул `csv_path`.
-   Логические типы: `string`, `integer`, `number` (сумма, 2 знака), `f64` (координаты), `timestamp` (без часового пояса).
-   Загрузчик обязан понимать перевод строки внутри кавычек (`order_reviews`) и BOM в начале файла
+1. Submodule: `git submodule add https://github.com/dataengy/olist-lakehouse-core.git core`.
+2. Python: the dependency `olist-core` with `[tool.uv.sources] olist-core = { path = "core", editable = true }`.
+3. dbt: an own project with `packages.yml` → `- local: ../core/dbt` and an own `profiles.yml`; settings of the
+   core models are overridden in the `dbt_project.yml` of the setup (`models: olist_core: …`).
+4. `.env` of the setup: `OLIST_RAW_SCHEMA`, the database or dataset of the raw tables. Both the loader of the
+   setup and the dbt source read it.
+5. Load: for every table of the contract, create a table in `OLIST_RAW_SCHEMA` (types from the setup's own map
+   "logical type → warehouse type") and load the whole file returned by `csv_path`.
+   Logical types: `string`, `integer`, `number` (an amount, 2 decimals), `f64` (coordinates), `timestamp` (without a time zone).
+   The loader must handle a line break inside quotes (`order_reviews`) and a byte order mark at the start of a file
    (`product_category_name_translation.csv`).
-6. Левое соединение должно давать `NULL` для отсутствующей строки. В ClickHouse это не так по умолчанию:
-   установка включает `join_use_nulls = 1` (см. `dbt/` в olist-lakehouse-dagster-clickhouse).
+6. A left join must give `NULL` for a missing row. ClickHouse does not do that by default: the setup turns on
+   `join_use_nulls = 1` (see `dbt/` in olist-lakehouse-dagster-clickhouse).
 
-Добавить таблицу: запись в контракте, строка в источнике `dbt/models/schema.yml` и модель `core_*`
-(первые два сверяет тест).
+To add a table: an entry in the contract, a line in the source of `dbt/models/schema.yml` and a `core_*` model
+(a test compares the first two).
 
-Правила переносимого SQL (проверены на DuckDB и ClickHouse): у каждой колонки из соединения есть псевдоним;
-псевдоним агрегата не повторяет имя исходной колонки; итоги из левого соединения — через `coalesce`.
+Rules of portable SQL (checked on DuckDB and ClickHouse): every column of a join has an alias; the alias of an
+aggregate does not repeat the name of a source column; totals from a left join go through `coalesce`.
 
-## Границы
+## Limits
 
-- На BigQuery пакет ещё не запускался: проверены DuckDB (тесты) и ClickHouse (установка dagster-clickhouse).
-- `core_geolocation` усредняет точки индекса как есть: выбросы в исходных координатах не отфильтрованы.
-- Данных Olist в репозитории нет; каталог с CSV задаёт установка (`OLIST_DATA_DIR`).
-- Каталога `docs/` пока нет.
+- The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked.
+- `core_geolocation` averages the points of a zip code prefix as they are: outliers of the source are not filtered out.
+- There is no Olist data in the repository; the setup names the folder with the CSV files (`OLIST_DATA_DIR`).
+- `dbt-core` is pinned below 2, because 2.0 of that package is still a release candidate.
+- There are no release tags; a consumer pins a commit.
 
-## Репозитории и связи
+## Repositories and links
 
 ```mermaid
 graph TD
-  dc["olist-lakehouse-dagster-clickhouse (dataengy)"] -->|submodule core/| core["olist-lakehouse-core (dataengy)"]
-  gcp["olist-lakehouse-gcp (dataengy)"] -->|submodule core/| core
+  parent["olist-lakehouse (dataengy)"] -->|submodule core/| core["olist-lakehouse-core (dataengy)"]
+  dc["olist-lakehouse-dagster-clickhouse (dataengy)"] -->|submodule core/| core
+  gcp["olist-lakehouse-gcp (dataengy)"] -.->|planned: submodule core/| core
   olist["Olist dataset, Kaggle (Olist)"] -.->|reference| core
 ```
 
-| Репозиторий | Владелец / автор | Тип связи | Как подключён | Пин / версия |
+| Repository | Owner / author | Link type | Connected as | Pin / version |
 |---|---|---|---|---|
-| `olist-lakehouse-dagster-clickhouse` | dataengy | submodule (потребитель) | `core/` в его `.gitmodules` | коммит gitlink в потребителе |
-| `olist-lakehouse-gcp` | dataengy | submodule (потребитель) | `core/` в его `.gitmodules` | коммит gitlink в потребителе |
-| Olist dataset (Kaggle) | Olist | reference | в репозиторий не входит | — |
+| [olist-lakehouse](https://github.com/dataengy/olist-lakehouse) | dataengy | submodule (consumer) | `core/` in its `.gitmodules` | gitlink commit in the consumer |
+| [olist-lakehouse-dagster-clickhouse](https://github.com/dataengy/olist-lakehouse-dagster-clickhouse) | dataengy | submodule (consumer) | `core/` in its `.gitmodules` | gitlink commit in the consumer |
+| [olist-lakehouse-gcp](https://github.com/dataengy/olist-lakehouse-gcp) | dataengy | submodule (consumer), *planned* | not on its `main` yet | — |
+| Olist dataset (Kaggle) | Olist | reference | not part of the repository | — |
 
-Типы связи: **submodule** — git-подмодуль, закреплён на коммите; **reference** — только источник данных, зависимости нет.
+Link types: **submodule**, a git submodule pinned to a commit; **reference**, only a source of data, no dependency.
+After a change here, move the pin in every consumer: `docs/runbooks/submodules.md` in the parent.
+
+**EN** | [RU](README.ru.md)
