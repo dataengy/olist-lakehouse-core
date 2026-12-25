@@ -793,7 +793,7 @@ wheels = [
 
 [[package]]
 name = "olist-core"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "pyyaml" },
@@ -801,6 +801,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "dbt-core" },
     { name = "dbt-duckdb" },
     { name = "pytest" },
 ]
@@ -810,6 +811,7 @@ requires-dist = [{ name = "pyyaml", specifier = ">=6" }]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dbt-core", specifier = "<2" },
     { name = "dbt-duckdb", specifier = ">=1.9" },
     { name = "pytest", specifier = ">=8" },
 ]
