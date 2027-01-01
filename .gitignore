@@ -8,3 +8,8 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 .user.yml
+
+# Agent runtime files; only the pointer file and the shared settings are tracked
+.claude/*
+!.claude/CLAUDE.md
+!.claude/settings.json
