@@ -1,0 +1,12 @@
+{
+  "extraKnownMarketplaces": {
+    "olist-lakehouse": { "source": { "source": "github", "repo": "dataengy/olist-lakehouse" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } },
+    "claude-plugins-official": { "source": { "source": "github", "repo": "anthropics/claude-plugins-official" } }
+  },
+  "enabledPlugins": {
+    "olist@olist-lakehouse": true,
+    "superpowers@claude-plugins-official": true,
+    "ponytail@ponytail": true
+  }
+}

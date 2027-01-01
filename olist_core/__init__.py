@@ -59,7 +59,7 @@ def csv_path(data_dir, table: Table) -> Path:
     """
     path = Path(data_dir).expanduser() / table.file
     with path.open(newline="", encoding="utf-8-sig") as f:
-        header = next(csv.reader(f))
+        header = next(csv.reader(f), [])
     expected = [c.name for c in table.columns]
     if header != expected:
         raise ValueError(f"{path}: header {header} does not match contract {expected}")

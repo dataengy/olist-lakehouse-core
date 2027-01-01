@@ -50,8 +50,8 @@ Acceptance:
 - **FR-002** The contract names logical types only. A setup maps them to the types of its warehouse.
 - **FR-003** The header of a file is compared with the contract before the file is loaded.
 - **FR-004** The dbt sources and the tables of the contract are the same set.
-- **FR-005** The layer `core` has one model per entity, the layer `marts` has facts and dimensions. The key of every
-  model is covered by a dbt test.
+- **FR-005** The layer `core` has one model per entity, the layer `marts` has facts and dimensions. A dbt test
+  covers the key of every model: no duplicates and no missing values.
 - **FR-006** The SQL runs unchanged on every supported engine; the core holds no code for a particular engine.
 - **FR-007** The core reads no `.env`. The only value the package needs, `OLIST_RAW_SCHEMA`, comes from the setup.
 - **FR-008** The repository holds no Olist data, only synthetic fixtures.
@@ -65,15 +65,18 @@ Acceptance:
 ## Open questions
 
 - [NEEDS CLARIFICATION: contracts of the marts. ADR-0006 asks for them; only the raw tables are covered.]
-- [NEEDS CLARIFICATION: release tags or plain commits as pins. Default: commits.]
+- [NEEDS CLARIFICATION: release tags or plain commits as pins. Default: commits; the tag `v0.2.0` exists.]
+- [NEEDS CLARIFICATION: what "delivered late" means. Default: delivered after the promised day; the published estimate is always midnight.]
+- [NEEDS CLARIFICATION: review comments of line breaks only. Default: kept as they are.]
 - [NEEDS CLARIFICATION: outliers in the coordinates of the source. Default: averaged as they are.]
 - [NEEDS CLARIFICATION: the move to dbt 2. The setup dbt2-gcp-duckdb needs it, `dbt-core` is pinned below 2; parent question 16.]
 
 ## Done when
 
-- [x] `make test` passes on a clean copy: 4 tests, run on 2026-12-25.
+- [x] `make test` passes on a clean copy: 4 tests, run on 2027-01-01.
 - [x] The contract and the documented data model of the parent have the same tables, files and columns (script check, 2026-12-25).
-- [ ] The package is built on the full dataset in dagster-clickhouse. The author of the code reported a complete run on 2026-12-25; it was not repeated for this spec.
+- [x] The package is built on the full dataset on DuckDB: 38 of 38 nodes, 2027-01-01.
+- [x] The package is built on the full dataset in dagster-clickhouse: on 2027-01-01 38 of 38 dbt steps passed on ClickHouse 25.8, with the CSV files loaded straight into ClickHouse.
 - [ ] The package is built on BigQuery.
 - [ ] Every model and source has a description.
 - [ ] The owner accepts this spec.
