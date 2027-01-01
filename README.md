@@ -40,7 +40,7 @@ make test     # the contract and a build of the dbt package on DuckDB
    setup and the dbt source read it.
 5. Load: for every table of the contract, create a table in `OLIST_RAW_SCHEMA` (types from the setup's own map
    "logical type → warehouse type") and load the whole file returned by `csv_path`.
-   Logical types: `string`, `integer`, `number` (an amount, 2 decimals), `f64` (coordinates), `timestamp` (without a time zone).
+   Logical types: `string`, `integer`, `number` (an amount, 2 decimals; with `logicalTypeOptions.format: f64` it is a coordinate), `timestamp` (without a time zone).
    The loader must handle a line break inside quotes (`order_reviews`) and a byte order mark at the start of a file
    (`product_category_name_translation.csv`).
 6. A left join must give `NULL` for a missing row. ClickHouse does not do that by default: the setup turns on
@@ -54,7 +54,7 @@ aggregate does not repeat the name of a source column; totals from a left join g
 
 ## Limits
 
-- The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked.
+- The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked. The last run on ClickHouse was on 2026-12-25; the changes made on 2027-01-01 were run on DuckDB only.
 - `core_geolocation` averages the points of a zip code prefix as they are: outliers of the source are not filtered out.
 - There is no Olist data in the repository; the setup names the folder with the CSV files (`OLIST_DATA_DIR`).
 - `dbt-core` is pinned below 2, because 2.0 of that package is still a release candidate.
