@@ -28,18 +28,34 @@ models:
       - unique_combination:
           arguments:
             columns: [order_id, order_item_id]
+    # unique_combination lets one row with a null key part through; the contract says the parts are required.
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: order_item_id
+        data_tests: [not_null]
 
   - name: core_order_payments
     data_tests:
       - unique_combination:
           arguments:
             columns: [order_id, payment_sequential]
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: payment_sequential
+        data_tests: [not_null]
 
   - name: core_order_reviews
     data_tests:
       - unique_combination:
           arguments:
             columns: [review_id, order_id]
+    columns:
+      - name: review_id
+        data_tests: [not_null]
+      - name: order_id
+        data_tests: [not_null]
 
   - name: core_customers
     columns:
@@ -76,6 +92,11 @@ models:
       - unique_combination:
           arguments:
             columns: [order_id, order_item_id]
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: order_item_id
+        data_tests: [not_null]
 
   - name: fct_daily_revenue
     description: One row per purchase date. Canceled and unavailable orders are left out.
