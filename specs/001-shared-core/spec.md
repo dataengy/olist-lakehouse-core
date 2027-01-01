@@ -76,7 +76,7 @@ Acceptance:
 - [x] `make test` passes on a clean copy: 4 tests, run on 2027-01-01.
 - [x] The contract and the documented data model of the parent have the same tables, files and columns (script check, 2026-12-25).
 - [x] The package is built on the full dataset on DuckDB: 38 of 38 nodes, 2027-01-01.
-- [ ] The package is built on the full dataset in dagster-clickhouse. The author of the code reported a complete run on 2026-12-25; it was not repeated for this spec.
+- [x] The package is built on the full dataset in dagster-clickhouse: on 2027-01-01 38 of 38 dbt steps passed on ClickHouse 25.8, with the CSV files loaded straight into ClickHouse.
 - [ ] The package is built on BigQuery.
 - [ ] Every model and source has a description.
 - [ ] The owner accepts this spec.

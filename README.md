@@ -55,7 +55,7 @@ nullable time comes from `dbt.date_trunc`, because ClickHouse does not cast `NUL
 
 ## Limits
 
-- The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked. The last run on ClickHouse was on 2026-12-25; the changes made on 2027-01-01 were run on DuckDB only.
+- The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked. The last run on ClickHouse (25.8, full dataset) was on 2027-01-01: 38 of 38 dbt steps passed.
 - `core_geolocation` averages the points of a zip code prefix as they are: outliers of the source are not filtered out.
 - There is no Olist data in the repository; the setup names the folder with the CSV files (`OLIST_DATA_DIR`).
 - A review comment of line breaks only (18 in the published
