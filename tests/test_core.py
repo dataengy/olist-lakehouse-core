@@ -31,6 +31,9 @@ def test_csv_header_is_checked_against_the_contract(tmp_path):
 
     orders = CONTRACT[0]
     (tmp_path / orders.file).write_text("order_id,unexpected\n")
+    with pytest.raises(ValueError, match=f"{orders.file}: header .*unexpected.* does not match contract .*customer_id"):
+        csv_path(tmp_path, orders)
+    (tmp_path / orders.file).write_text("")
     with pytest.raises(ValueError, match="does not match contract"):
         csv_path(tmp_path, orders)
 
@@ -76,7 +79,7 @@ def test_dbt_package_builds_on_duckdb(tmp_path):
         "select order_id, items_count, items_value, freight_total, payment_total, is_delivered_late "
         "from fct_orders order by order_id"
     ).fetchall() == [
-        ("o1", 2, Decimal("150.00"), Decimal("15.75"), Decimal("165.75"), False),
+        ("o1", 2, Decimal("150.00"), Decimal("15.75"), Decimal("165.75"), False),  # delivered at noon of the promised day
         ("o2", 1, Decimal("20.00"), Decimal("7.00"), Decimal("27.00"), True),  # delivered after the estimate
         ("o3", 0, Decimal("0"), Decimal("0"), Decimal("0"), None),  # canceled: no items, no payments, not delivered
     ]

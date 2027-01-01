@@ -10,7 +10,7 @@ dependencies = ["pyyaml>=6"]
 dev = [
     "pytest>=8",
     "dbt-duckdb>=1.9",
-    "dbt-core<2",  # 2.0 is still a release candidate and the resolver picks it when unconstrained
+    "dbt-core<2",  # from 2027-02-02 an unpinned dbt-core installs v2, and dbt-duckdb is an adapter for v1
 ]
 
 [build-system]

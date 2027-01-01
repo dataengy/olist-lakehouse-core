@@ -50,15 +50,19 @@ To add a table: an entry in the contract, a line in the source of `dbt/models/sc
 (a test compares the first two).
 
 Rules of portable SQL (checked on DuckDB and ClickHouse): every column of a join has an alias; the alias of an
-aggregate does not repeat the name of a source column; totals from a left join go through `coalesce`.
+aggregate does not repeat the name of a source column; totals from a left join go through `coalesce`; a day of a
+nullable time comes from `dbt.date_trunc`, because ClickHouse does not cast `NULL` to a date.
 
 ## Limits
 
 - The package has not been run on BigQuery: only DuckDB (tests) and ClickHouse (the dagster-clickhouse setup) are checked.
 - `core_geolocation` averages the points of a zip code prefix as they are: outliers of the source are not filtered out.
 - There is no Olist data in the repository; the setup names the folder with the CSV files (`OLIST_DATA_DIR`).
-- `dbt-core` is pinned below 2, because 2.0 of that package is still a release candidate.
-- There are no release tags; a consumer pins a commit.
+- A review comment of line breaks only (18 in the published
+  file) counts as a comment on DuckDB, while the `trim` of BigQuery is documented to remove it.
+- `dbt-core` is capped below 2 for the tests of the core: dbt v2 is final as the packages `dbt` and `dbt-oss`, and from
+  2027-02-02 an unpinned `dbt-core` installs it, while `dbt-duckdb` is an adapter for v1.
+- There is one release tag, `v0.2.0`; a consumer pins a commit.
 
 ## Repositories and links
 
@@ -66,7 +70,7 @@ aggregate does not repeat the name of a source column; totals from a left join g
 graph TD
   parent["olist-lakehouse (dataengy)"] -->|submodule core/| core["olist-lakehouse-core (dataengy)"]
   dc["olist-lakehouse-dagster-clickhouse (dataengy)"] -->|submodule core/| core
-  gcp["olist-lakehouse-gcp (dataengy)"] -.->|planned: submodule core/| core
+  other["the other five setups (dataengy)"] -.->|planned: submodule core/| core
   olist["Olist dataset, Kaggle (Olist)"] -.->|reference| core
 ```
 
@@ -74,10 +78,10 @@ graph TD
 |---|---|---|---|---|
 | [olist-lakehouse](https://github.com/dataengy/olist-lakehouse) | dataengy | submodule (consumer) | `core/` in its `.gitmodules` | gitlink commit in the consumer |
 | [olist-lakehouse-dagster-clickhouse](https://github.com/dataengy/olist-lakehouse-dagster-clickhouse) | dataengy | submodule (consumer) | `core/` in its `.gitmodules` | gitlink commit in the consumer |
-| [olist-lakehouse-gcp](https://github.com/dataengy/olist-lakehouse-gcp) | dataengy | submodule (consumer), *planned* | not on its `main` yet | — |
+| `olist-lakehouse-` `gcp`, `yandex-cloud`, `databricks-fe`, `sqlmesh-kestra-starrocks`, `dbt2-gcp-duckdb` | dataengy | submodule (consumer), *planned* | not on their `main` yet; the code of gcp is on a branch | — |
 | Olist dataset (Kaggle) | Olist | reference | not part of the repository | — |
 
 Link types: **submodule**, a git submodule pinned to a commit; **reference**, only a source of data, no dependency.
-After a change here, move the pin in every consumer: `docs/runbooks/submodules.md` in the parent.
+After a change here, move the pin in each consumer that is ready: `docs/runbooks/submodules.md` in the parent.
 
 **EN** | [RU](README.ru.md)
