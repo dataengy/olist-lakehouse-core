@@ -48,15 +48,19 @@ make test     # контракт и сборка dbt-пакета на DuckDB
 (первые два сверяет тест).
 
 Правила переносимого SQL (проверены на DuckDB и ClickHouse): у каждой колонки из соединения есть псевдоним;
-псевдоним агрегата не повторяет имя исходной колонки; итоги из левого соединения — через `coalesce`.
+псевдоним агрегата не повторяет имя исходной колонки; итоги из левого соединения — через `coalesce`;
+день из времени, которое может быть пустым, берётся через `dbt.date_trunc`: ClickHouse не приводит `NULL` к дате.
 
 ## Границы
 
 - На BigQuery пакет ещё не запускался: проверены только DuckDB (тесты) и ClickHouse (сетап dagster-clickhouse). Последний запуск в ClickHouse был 2026-12-25; изменения от 2027-01-01 запускались только в DuckDB.
 - `core_geolocation` усредняет точки префикса индекса как есть: выбросы в исходных координатах не отфильтрованы.
 - Данных Olist в репозитории нет; каталог с CSV задаёт сетап (`OLIST_DATA_DIR`).
-- `dbt-core` закреплён ниже 2, потому что версия 2.0 этого пакета пока только release candidate.
-- Тегов выпусков нет; потребитель закрепляет коммит.
+- Комментарий отзыва из одних переводов строки (в опубликованном файле таких 18) на DuckDB считается комментарием,
+  а `trim` в BigQuery, по документации, его удаляет.
+- `dbt-core` ограничен версией ниже 2 для тестов ядра: dbt v2 вышел в пакетах `dbt` и `dbt-oss`, и с 2027-02-02
+  `dbt-core` без пина ставит его, а `dbt-duckdb` — адаптер для v1.
+- Тег выпуска один, `v0.2.0`; потребитель закрепляет коммит.
 
 ## Репозитории и связи
 
@@ -64,7 +68,7 @@ make test     # контракт и сборка dbt-пакета на DuckDB
 graph TD
   parent["olist-lakehouse (dataengy)"] -->|submodule core/| core["olist-lakehouse-core (dataengy)"]
   dc["olist-lakehouse-dagster-clickhouse (dataengy)"] -->|submodule core/| core
-  gcp["olist-lakehouse-gcp (dataengy)"] -.->|planned: submodule core/| core
+  other["the other five setups (dataengy)"] -.->|planned: submodule core/| core
   olist["Olist dataset, Kaggle (Olist)"] -.->|reference| core
 ```
 
@@ -72,10 +76,10 @@ graph TD
 |---|---|---|---|---|
 | [olist-lakehouse](https://github.com/dataengy/olist-lakehouse) | dataengy | submodule (потребитель) | `core/` в его `.gitmodules` | коммит gitlink в потребителе |
 | [olist-lakehouse-dagster-clickhouse](https://github.com/dataengy/olist-lakehouse-dagster-clickhouse) | dataengy | submodule (потребитель) | `core/` в его `.gitmodules` | коммит gitlink в потребителе |
-| [olist-lakehouse-gcp](https://github.com/dataengy/olist-lakehouse-gcp) | dataengy | submodule (потребитель), *план* | в его `main` ещё нет | — |
+| `olist-lakehouse-` `gcp`, `yandex-cloud`, `databricks-fe`, `sqlmesh-kestra-starrocks`, `dbt2-gcp-duckdb` | dataengy | submodule (потребитель), *план* | в их `main` ещё нет; код gcp — в ветке | — |
 | Olist dataset (Kaggle) | Olist | reference | в репозиторий не входит | — |
 
 Типы связи: **submodule** — git-сабмодуль, закреплён на коммите; **reference** — только источник данных, зависимости нет.
-После изменения здесь обновите пин у каждого потребителя: `docs/runbooks/submodules.ru.md` в родителе.
+После изменения здесь обновите пин у каждого потребителя, который готов: `docs/runbooks/submodules.ru.md` в родителе.
 
 [EN](README.md) | **RU**
